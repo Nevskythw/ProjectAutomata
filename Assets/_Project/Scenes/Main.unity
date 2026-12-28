@@ -336,7 +336,7 @@ GameObject:
   - component: {fileID: 279285151}
   - component: {fileID: 279285152}
   m_Layer: 0
-  m_Name: World
+  m_Name: WorldGenerator
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -371,7 +371,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::WorldGenerator
   groundTilemap: {fileID: 261332238}
   concreteSprite: {fileID: 21300000, guid: 271d85ad6a894234196040b341cb0a2e, type: 3}
-  steelPlateSprite: {fileID: 21300000, guid: 3902cd16b4ca75742ba1b0e9b65fadb6, type: 3}
   settings: {fileID: 11400000, guid: a8af12a8d9443454799bf2aa677d181f, type: 2}
 --- !u!1 &342883210
 GameObject:
@@ -605,7 +604,7 @@ GameObject:
   - component: {fileID: 1173373367}
   - component: {fileID: 1173373368}
   m_Layer: 0
-  m_Name: GameSettings
+  m_Name: BuildingPlacement
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -644,6 +643,50 @@ MonoBehaviour:
   worldGenerator: {fileID: 0}
   validColor: {r: 0.3, g: 1, b: 0.3, a: 0.5}
   invalidColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
+--- !u!1 &1402905972
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1402905974}
+  - component: {fileID: 1402905973}
+  m_Layer: 0
+  m_Name: GameManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1402905973
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402905972}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d2c44e5a1c09a9c40bd402b04969b704, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ResourceInventory
+--- !u!4 &1402905974
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1402905972}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -4.16476, y: 5.88051, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1630523599
 GameObject:
   m_ObjectHideFlags: 0
@@ -751,8 +794,9 @@ SceneRoots:
   m_ObjectHideFlags: 0
   m_Roots:
   - {fileID: 342883213}
-  - {fileID: 279285151}
   - {fileID: 856776333}
+  - {fileID: 279285151}
   - {fileID: 1173373367}
+  - {fileID: 1402905974}
   - {fileID: 1630523603}
   - {fileID: 228995868}
