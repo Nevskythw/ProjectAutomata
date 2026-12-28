@@ -8,6 +8,7 @@ public class BuildingPlacement : MonoBehaviour
     [SerializeField] private GridManager grid;
     [SerializeField] private BuildingDefinition buildingDefinition;
     [SerializeField] private Camera mainCamera;
+    [SerializeField] private WorldGenerator worldGenerator;
 
     [Header("Preview Colors")]
     [SerializeField] private Color validColor = new Color(.3f, 1f, .3f, .5f);
@@ -26,6 +27,9 @@ public class BuildingPlacement : MonoBehaviour
     {
         if (grid == null)
             grid = FindAnyObjectByType<GridManager>();
+
+        if (worldGenerator == null)
+            worldGenerator = FindAnyObjectByType<WorldGenerator>();
 
         if (mainCamera == null)
             mainCamera = Camera.main;
@@ -135,6 +139,12 @@ public class BuildingPlacement : MonoBehaviour
 
                 if (occupiedCells.Contains(cell))
                     return false;
+
+                if (buildingDefinition.requiresDrillableGround)
+                {
+                    if (worldGenerator == null || !worldGenerator.IsDrillableCell(cell))
+                        return false;
+                }
             }
         }
 
