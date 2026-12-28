@@ -372,12 +372,7 @@ MonoBehaviour:
   groundTilemap: {fileID: 261332238}
   concreteSprite: {fileID: 21300000, guid: 271d85ad6a894234196040b341cb0a2e, type: 3}
   steelPlateSprite: {fileID: 21300000, guid: 3902cd16b4ca75742ba1b0e9b65fadb6, type: 3}
-  worldWidth: 64
-  worldHeight: 64
-  seed: 12345
-  additionalDepositCount: 5
-  minDepositRadius: 3
-  maxDepositRadius: 5
+  settings: {fileID: 11400000, guid: a8af12a8d9443454799bf2aa677d181f, type: 2}
 --- !u!1 &342883210
 GameObject:
   m_ObjectHideFlags: 0
@@ -646,6 +641,7 @@ MonoBehaviour:
   grid: {fileID: 856776334}
   buildingDefinition: {fileID: 11400000, guid: a7f76efb776591b40af01aa75cecd9db, type: 2}
   mainCamera: {fileID: 342883212}
+  worldGenerator: {fileID: 0}
   validColor: {r: 0.3, g: 1, b: 0.3, a: 0.5}
   invalidColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
 --- !u!1 &1630523599

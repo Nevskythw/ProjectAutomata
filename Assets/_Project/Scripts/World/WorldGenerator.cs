@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Tilemaps;
@@ -8,16 +9,7 @@ public class WorldGenerator : MonoBehaviour
     [SerializeField] private Tilemap groundTilemap;
     [SerializeField] private Sprite concreteSprite;
     [SerializeField] private Sprite steelPlateSprite;
-
-    [Header("World Settings")]
-    [SerializeField] private int worldWidth = 64;
-    [SerializeField] private int worldHeight = 64;
-    [SerializeField] private int seed = 12345;
-
-    [Header("Resource Deposits")]
-    [SerializeField] private int additionalDepositCount = 5;
-    [SerializeField] private int minDepositRadius = 3;
-    [SerializeField] private int maxDepositRadius = 5;
+    [SerializeField] private WorldGeneratorSettings settings;
 
     private readonly HashSet<Vector3Int> drillableCells = new();
 
@@ -33,9 +25,15 @@ public class WorldGenerator : MonoBehaviour
 
     private void GenerateWorld()
     {
-        if (groundTilemap == null || concreteSprite == null || steelPlateSprite == null)
+        if (groundTilemap == null || concreteSprite == null || steelPlateSprite == null || settings == null)
         {
-            Debug.LogError("World Generator: Assign the tilemap and both floor sprites!");
+            Debug.LogError("World Generator: Assign the Tilemap, both floor sprites, and World Generation Settings!");
+            return;
+        }
+
+        if (settings.worldWidth <= 0 || settings.worldHeight <= 0 || settings.minDepositRadius < 1 || settings.maxDepositRadius < settings.minDepositRadius)
+        {
+            Debug.LogError("World Generator: Invalid world generation settings!");
             return;
         }
 
@@ -45,35 +43,32 @@ public class WorldGenerator : MonoBehaviour
         Tile concreteTile = CreateTile(concreteSprite);
         Tile steelPlateTile = CreateTile(steelPlateSprite);
 
-        int startX = -worldWidth / 2;
-        int startY = -worldHeight / 2;
+        int startX = -settings.worldWidth / 2;
+        int startY = -settings.worldHeight / 2;
 
-        // Fill the entire world with concrete
-        for (int x = 0; x < worldWidth; x++)
+        for (int x = 0; x < settings.worldWidth; x++)
         {
-            for (int y = 0; y < worldHeight; y++)
+            for (int y = 0; y < settings.worldHeight; y++)
             {
                 Vector3Int cell = new Vector3Int(startX + x, startY + y, 0);
                 groundTilemap.SetTile(cell, concreteTile);
             }
         }
 
-        System.Random random = new System.Random(seed);
+        System.Random random = new System.Random(settings.seed);
 
-        // Always create one deposit near the center
-        CreateDeposit(new Vector3Int(0, 0, 0), 5, steelPlateTile, random);
+        CreateDeposit(Vector3Int.zero, settings.startingDepositRadius, steelPlateTile, random);
 
-        // Generate additional deposits at random positions
-        for (int i = 0; i < additionalDepositCount; i++)
+        for (int i = 0; i < settings.additionalDepositCount; i++)
         {
-            int x = random.Next(startX + 8, startX + worldWidth - 8);
-            int y = random.Next(startY + 8, startY + worldHeight - 8);
-            int radius = random.Next(minDepositRadius, maxDepositRadius + 1);
+            int x = random.Next(startX + 8, startX + settings.worldWidth - 8);
+            int y = random.Next(startY + 8, startY + settings.worldHeight - 8);
+            int radius = random.Next(settings.minDepositRadius, settings.maxDepositRadius + 1);
 
             CreateDeposit(new Vector3Int(x, y, 0), radius, steelPlateTile, random);
         }
 
-        Debug.Log($"World generated! Seed: {seed}");
+        Debug.Log($"World generated! Seed: {settings.seed}");
     }
 
     private void CreateDeposit(Vector3Int center, int radius, Tile steelPlateTile, System.Random random)
@@ -83,9 +78,7 @@ public class WorldGenerator : MonoBehaviour
             for (int y = -radius; y <= radius; y++)
             {
                 float distance = Mathf.Sqrt(x * x + y * y);
-
-                // Small random variation makes deposits less circular
-                float edgeVariation = (float)(random.NextDouble() * 1.5f - .75f);
+                float edgeVariation = (float)(random.NextDouble() * 1.5 - 0.75);
 
                 if (distance > radius + edgeVariation)
                     continue;
