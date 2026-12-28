@@ -622,9 +622,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BuildingPlacement
   grid: {fileID: 856776334}
-  buildingPrefab: {fileID: 0}
+  buildingDefinition: {fileID: 11400000, guid: a7f76efb776591b40af01aa75cecd9db, type: 2}
   mainCamera: {fileID: 342883212}
-  footprint: {x: 3, y: 3}
   validColor: {r: 0.3, g: 1, b: 0.3, a: 0.5}
   invalidColor: {r: 1, g: 0.2, b: 0.2, a: 0.5}
 --- !u!1 &1630523599

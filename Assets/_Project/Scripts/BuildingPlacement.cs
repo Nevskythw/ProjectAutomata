@@ -1,15 +1,13 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 public class BuildingPlacement : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private GridManager grid;
-    [SerializeField] private GameObject buildingPrefab;
+    [SerializeField] private BuildingDefinition buildingDefinition;
     [SerializeField] private Camera mainCamera;
-
-    [Header("Building Settings")]
-    [SerializeField] private Vector2Int footprint = new Vector2Int(3, 3);
 
     [Header("Preview Colors")]
     [SerializeField] private Color validColor = new Color(.3f, 1f, .3f, .5f);
@@ -32,15 +30,21 @@ public class BuildingPlacement : MonoBehaviour
         if (mainCamera == null)
             mainCamera = Camera.main;
 
+        if (buildingDefinition == null || buildingDefinition.prefab == null)
+        {
+            Debug.LogError("Building Placement: Building definition or prefab is missing!");
+            return;
+        }
+
         CreatePreview();
     }
 
     private void Update()
     {
-        if (buildingPrefab == null || grid == null || mainCamera == null)
+        if (buildingDefinition == null || buildingDefinition.prefab == null || grid == null || mainCamera == null)
             return;
 
-        if (Input.GetKeyDown(KeyCode.B))
+        if (Keyboard.current != null && Keyboard.current.bKey.wasPressedThisFrame)
         {
             isPlacing = !isPlacing;
 
@@ -48,7 +52,7 @@ public class BuildingPlacement : MonoBehaviour
                 HidePreview();
         }
 
-        if (Input.GetKeyDown(KeyCode.Escape))
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
             isPlacing = false;
             HidePreview();
@@ -59,12 +63,10 @@ public class BuildingPlacement : MonoBehaviour
 
         UpdatePreview();
 
-        if (Input.GetMouseButtonDown(0) && canPlace)
-        {
+        if (Mouse.current.leftButton.wasPressedThisFrame && canPlace)
             PlaceBuilding();
-        }
 
-        if (Input.GetMouseButtonDown(1))
+        if (Mouse.current.rightButton.wasPressedThisFrame)
         {
             isPlacing = false;
             HidePreview();
@@ -73,7 +75,7 @@ public class BuildingPlacement : MonoBehaviour
 
     private void CreatePreview()
     {
-        SpriteRenderer original = buildingPrefab.GetComponentInChildren<SpriteRenderer>();
+        SpriteRenderer original = buildingDefinition.prefab.GetComponentInChildren<SpriteRenderer>();
 
         if (original == null)
         {
@@ -82,12 +84,11 @@ public class BuildingPlacement : MonoBehaviour
         }
 
         previewObject = new GameObject("BuildingPreview");
-
         previewRenderer = previewObject.AddComponent<SpriteRenderer>();
 
         previewRenderer.sprite = original.sprite;
+        previewRenderer.sortingLayerID = original.sortingLayerID;
         previewRenderer.sortingOrder = 100;
-
         previewRenderer.color = validColor;
 
         previewObject.SetActive(false);
@@ -95,14 +96,15 @@ public class BuildingPlacement : MonoBehaviour
 
     private void UpdatePreview()
     {
-        Vector3 mousePosition = mainCamera.ScreenToWorldPoint(new Vector3(Input.mousePosition.x, Input.mousePosition.y, -mainCamera.transform.position.z));
-        mousePosition.z = 0f;
+        Vector3 mousePosition = Mouse.current.position.ReadValue();
 
-        currentCell = grid.WorldToCell(mousePosition);
+        Vector3 worldPosition = mainCamera.ScreenToWorldPoint(new Vector3(mousePosition.x, mousePosition.y, -mainCamera.transform.position.z));
 
-        Vector3 worldPosition = GetBuildingCenter(currentCell);
+        worldPosition.z = 0f;
 
-        previewObject.transform.position = worldPosition;
+        currentCell = grid.WorldToCell(worldPosition);
+
+        previewObject.transform.position = GetBuildingCenter(currentCell);
 
         canPlace = IsAreaAvailable(currentCell);
 
@@ -114,6 +116,8 @@ public class BuildingPlacement : MonoBehaviour
 
     private Vector3 GetBuildingCenter(Vector3Int bottomLeft)
     {
+        Vector2Int footprint = buildingDefinition.footprint;
+
         Vector3 firstCellCenter = grid.CellToWorld(bottomLeft);
 
         return firstCellCenter + new Vector3((footprint.x - 1) * grid.CellSize * .5f, (footprint.y - 1) * grid.CellSize * .5f, 0f);
@@ -121,6 +125,8 @@ public class BuildingPlacement : MonoBehaviour
 
     private bool IsAreaAvailable(Vector3Int bottomLeft)
     {
+        Vector2Int footprint = buildingDefinition.footprint;
+
         for (int x = 0; x < footprint.x; x++)
         {
             for (int y = 0; y < footprint.y; y++)
@@ -137,9 +143,11 @@ public class BuildingPlacement : MonoBehaviour
 
     private void PlaceBuilding()
     {
+        Vector2Int footprint = buildingDefinition.footprint;
+
         Vector3 position = GetBuildingCenter(currentCell);
 
-        Instantiate(buildingPrefab, position, Quaternion.identity);
+        Instantiate(buildingDefinition.prefab, position, Quaternion.identity);
 
         for (int x = 0; x < footprint.x; x++)
         {
@@ -151,7 +159,7 @@ public class BuildingPlacement : MonoBehaviour
             }
         }
 
-        Debug.Log("Building placed!");
+        Debug.Log($"Placed {buildingDefinition.buildingName}!");
     }
 
     private void HidePreview()
