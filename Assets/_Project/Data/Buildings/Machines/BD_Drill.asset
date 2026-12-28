@@ -18,3 +18,4 @@ MonoBehaviour:
   prefab: {fileID: 6362198305815777252, guid: 95b4b49722a03154db2c3e8d5f172171, type: 3}
   footprint: {x: 2, y: 2}
   requiresDrillableGround: 1
+  isMiningBuilding: 1

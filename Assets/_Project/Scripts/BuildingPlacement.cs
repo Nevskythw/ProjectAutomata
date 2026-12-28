@@ -162,6 +162,8 @@ public class BuildingPlacement : MonoBehaviour
 
         if (buildingDefinition.isMiningBuilding)
         {
+            Debug.Log("Mining initialization started!");
+
             MiningBuilding miningBuilding = placedBuilding.GetComponent<MiningBuilding>();
 
             if (miningBuilding != null)
