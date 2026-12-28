@@ -13,8 +13,9 @@ MonoBehaviour:
   m_Name: WGS_Default
   m_EditorClassIdentifier: Assembly-CSharp::WorldGeneratorSettings
   worldWidth: 64
-  worldHeigt: 64
+  worldHeight: 64
   seed: 12345
+  startingResource: {fileID: 11400000, guid: 993086db93e6982448a3b60576a09cec, type: 2}
   additionalDepositCount: 5
   minDepositRadius: 3
   maxDepositRadius: 5

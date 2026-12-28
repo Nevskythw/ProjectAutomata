@@ -8,6 +8,9 @@ public class WorldGeneratorSettings : ScriptableObject
     public int worldHeight = 64;
     public int seed = 12345;
 
+    [Header("Resource Settings")]
+    public ResourceDefinition startingResource;
+
     [Header("Resources Deposits")]
     public int additionalDepositCount = 5;
     public int minDepositRadius = 3;

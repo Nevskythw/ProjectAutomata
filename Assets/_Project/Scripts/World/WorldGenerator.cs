@@ -8,7 +8,6 @@ public class WorldGenerator : MonoBehaviour
     [Header("References")]
     [SerializeField] private Tilemap groundTilemap;
     [SerializeField] private Sprite concreteSprite;
-    [SerializeField] private Sprite steelPlateSprite;
     [SerializeField] private WorldGeneratorSettings settings;
 
     private readonly HashSet<Vector3Int> drillableCells = new();
@@ -25,13 +24,13 @@ public class WorldGenerator : MonoBehaviour
 
     private void GenerateWorld()
     {
-        if (groundTilemap == null || concreteSprite == null || steelPlateSprite == null || settings == null)
+        if (groundTilemap == null || concreteSprite == null || settings == null || settings.startingResource == null || settings.startingResource.depositSprite == null)
         {
-            Debug.LogError("World Generator: Assign the Tilemap, both floor sprites, and World Generation Settings!");
+            Debug.LogError("World Generator: Assign the Tilemap, concrete sprite, World Settings, and a valid starting resource with a deposit sprite!");
             return;
         }
 
-        if (settings.worldWidth <= 0 || settings.worldHeight <= 0 || settings.minDepositRadius < 1 || settings.maxDepositRadius < settings.minDepositRadius)
+        if (settings.worldWidth <= 0 || settings.worldHeight <= 0 || settings.minDepositRadius < 1 || settings.maxDepositRadius < settings.minDepositRadius || settings.startingDepositRadius < 1 || settings.additionalDepositCount < 0)
         {
             Debug.LogError("World Generator: Invalid world generation settings!");
             return;
@@ -41,7 +40,7 @@ public class WorldGenerator : MonoBehaviour
         drillableCells.Clear();
 
         Tile concreteTile = CreateTile(concreteSprite);
-        Tile steelPlateTile = CreateTile(steelPlateSprite);
+        Tile depositTile = CreateTile(settings.startingResource.depositSprite);
 
         int startX = -settings.worldWidth / 2;
         int startY = -settings.worldHeight / 2;
@@ -57,7 +56,7 @@ public class WorldGenerator : MonoBehaviour
 
         System.Random random = new System.Random(settings.seed);
 
-        CreateDeposit(Vector3Int.zero, settings.startingDepositRadius, steelPlateTile, random);
+        CreateDeposit(Vector3Int.zero, settings.startingDepositRadius, depositTile, random);
 
         for (int i = 0; i < settings.additionalDepositCount; i++)
         {
@@ -65,13 +64,13 @@ public class WorldGenerator : MonoBehaviour
             int y = random.Next(startY + 8, startY + settings.worldHeight - 8);
             int radius = random.Next(settings.minDepositRadius, settings.maxDepositRadius + 1);
 
-            CreateDeposit(new Vector3Int(x, y, 0), radius, steelPlateTile, random);
+            CreateDeposit(new Vector3Int(x, y, 0), radius, depositTile, random);
         }
 
-        Debug.Log($"World generated! Seed: {settings.seed}");
+        Debug.Log($"World generated! Resource: {settings.startingResource.resourceName}, Seed: {settings.seed}");
     }
 
-    private void CreateDeposit(Vector3Int center, int radius, Tile steelPlateTile, System.Random random)
+    private void CreateDeposit(Vector3Int center, int radius, Tile depositTile, System.Random random)
     {
         for (int x = -radius; x <= radius; x++)
         {
@@ -85,7 +84,7 @@ public class WorldGenerator : MonoBehaviour
 
                 Vector3Int cell = new Vector3Int(center.x + x, center.y + y, 0);
 
-                groundTilemap.SetTile(cell, steelPlateTile);
+                groundTilemap.SetTile(cell, depositTile);
                 drillableCells.Add(cell);
             }
         }
