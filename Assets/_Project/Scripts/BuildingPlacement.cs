@@ -151,13 +151,30 @@ public class BuildingPlacement : MonoBehaviour
         return true;
     }
 
+
     private void PlaceBuilding()
     {
         Vector2Int footprint = buildingDefinition.footprint;
 
         Vector3 position = GetBuildingCenter(currentCell);
 
-        Instantiate(buildingDefinition.prefab, position, Quaternion.identity);
+        GameObject placedBuilding = Instantiate(buildingDefinition.prefab, position, Quaternion.identity);
+
+        if (buildingDefinition.isMiningBuilding)
+        {
+            MiningBuilding miningBuilding = placedBuilding.GetComponent<MiningBuilding>();
+
+            if (miningBuilding != null)
+            {
+                ResourceDefinition resource = worldGenerator.GetResourceAtCell(currentCell);
+
+                miningBuilding.Initialize(resource);
+            }
+            else
+            {
+                Debug.LogError("Mining building prefab is missing the MiningBuilding component!");
+            }
+        }
 
         for (int x = 0; x < footprint.x; x++)
         {
@@ -171,6 +188,7 @@ public class BuildingPlacement : MonoBehaviour
 
         Debug.Log($"Placed {buildingDefinition.buildingName}!");
     }
+
 
     private void HidePreview()
     {

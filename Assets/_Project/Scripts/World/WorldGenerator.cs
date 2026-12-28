@@ -10,7 +10,7 @@ public class WorldGenerator : MonoBehaviour
     [SerializeField] private Sprite concreteSprite;
     [SerializeField] private WorldGeneratorSettings settings;
 
-    private readonly HashSet<Vector3Int> drillableCells = new();
+    private readonly Dictionary<Vector3Int, ResourceDefinition> resourceCells = new();
 
     private void Start()
     {
@@ -19,7 +19,18 @@ public class WorldGenerator : MonoBehaviour
 
     public bool IsDrillableCell(Vector3Int cell)
     {
-        return drillableCells.Contains(cell);
+        return resourceCells.ContainsKey(cell);
+    }
+
+    public ResourceDefinition GetResourceAtCell(Vector3Int cell)
+    {
+        resourceCells.TryGetValue(cell, out ResourceDefinition resource);
+        return resource;
+    }
+
+    public bool TryGetResourceAtCell(Vector3Int cell, out ResourceDefinition resource)
+    {
+        return resourceCells.TryGetValue(cell, out resource);
     }
 
     private void GenerateWorld()
@@ -37,7 +48,7 @@ public class WorldGenerator : MonoBehaviour
         }
 
         groundTilemap.ClearAllTiles();
-        drillableCells.Clear();
+        resourceCells.Clear();
 
         Tile concreteTile = CreateTile(concreteSprite);
         Tile depositTile = CreateTile(settings.startingResource.depositSprite);
@@ -85,7 +96,7 @@ public class WorldGenerator : MonoBehaviour
                 Vector3Int cell = new Vector3Int(center.x + x, center.y + y, 0);
 
                 groundTilemap.SetTile(cell, depositTile);
-                drillableCells.Add(cell);
+                resourceCells[cell] = settings.startingResource;
             }
         }
     }
